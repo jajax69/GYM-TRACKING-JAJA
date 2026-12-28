@@ -37,7 +37,7 @@ nav button .t{display:inline-block;width:7px;height:7px;border-radius:50%;backgr
 main{max-width:760px;margin:0 auto;padding:6px 16px 120px}
 </style>
 <header>
-  <div class="top"><h1>Programme masse</h1><span id="sync">Hors ligne OK</span></div>
+  <div class="top"><h1>Programme masse</h1><span id="sync">Préparation…</span></div>
   <nav id="tabs" aria-label="Jours"></nav>
 </header>
 
@@ -851,7 +851,9 @@ addEventListener("hashchange", () => { const h = location.hash.slice(1); if (h &
 render();
 let seen = today();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && today() !== seen) { seen = today(); render(); } });
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+const st = (t) => { $("#sync").textContent = t; };
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready).then(() => caches.match("index.html")).then((hit) => st(hit ? "Prêt sans réseau ✓" : "Recharge la page")).catch(() => st(navigator.serviceWorker.controller ? "Prêt sans réseau ✓" : "Réseau nécessaire"));
+else st("Réseau nécessaire");
 }
 
 </script>
