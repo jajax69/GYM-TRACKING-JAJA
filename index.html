@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Programme masse</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0B0B0F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Muscu">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>@font-face{font-family:Inter;src:url(inter.woff2) format("woff2");font-weight:100 900;font-display:swap}</style>
+<style>
+:root{color-scheme:dark;--bg:#0B0B0F;--card:#17171E;--card2:#1F1F28;--line:#2A2A34;--ink:#F3F3F6;--mut:#9898A6;--acc:#FF5A1F;--ok:#2ECC71}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 80%,#0B0B0F00);padding:14px 16px 10px}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;max-width:760px;margin:0 auto}
+h1{font-size:26px;line-height:1.05;margin:0;font-weight:900;letter-spacing:-.02em}
+#sync{font-size:13px;color:var(--mut)}
+nav{display:flex;gap:6px;max-width:760px;margin:12px auto 0;overflow-x:auto;scrollbar-width:none}
+nav button{flex:none;border:0;background:var(--card);border-radius:999px;padding:0 16px;height:44px;font-weight:700;font-size:15px;color:var(--mut)}
+nav button[aria-current=true]{background:var(--acc);color:#fff}
+nav button .t{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-left:6px;vertical-align:2px}
+main{max-width:760px;margin:0 auto;padding:6px 16px 120px}
+</style>
+<header>
+  <div class="top"><h1>Programme masse</h1><span id="sync">Hors ligne OK</span></div>
+  <nav id="tabs" aria-label="Jours"></nav>
+</header>
+
+<style>
+.dayhead{padding:14px 0 6px}
+.dayhead .k{color:var(--acc);font-weight:800;font-size:14px}
+.dayhead h2{font-size:40px;line-height:1.05;margin:2px 0 6px;font-weight:900;letter-spacing:-.02em}
+.dayhead p{margin:0;color:var(--mut);font-size:15px}
+.note{background:var(--card);border-radius:14px;padding:12px 14px;margin:12px 0;font-size:14px;color:var(--mut)}
+.note b{color:var(--ink)}
+</style>
+<main id="view"><p class="note">Chargement du programme…</p></main>
+
+<style>
+.ex{background:var(--card);border-radius:20px;margin:10px 0;overflow:hidden;border-left:5px solid var(--c,#666)}
+.exh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;width:100%;text-align:left;border:0;background:none;padding:14px 14px 12px;align-items:center}
+.exh .n{font-weight:800;font-size:18px;line-height:1.2}
+.exh .s{color:var(--mut);font-size:14px}
+.exh .s b{color:var(--ink);font-weight:700}
+.pill{font-size:12px;font-weight:800;border:2px solid var(--c);color:var(--c);border-radius:999px;padding:2px 10px;justify-self:end}
+.done .exh .n::after{content:"  ✓";color:var(--ok)}
+.exb{display:none;padding:0 14px 16px}
+.open .exb{display:block}
+canvas{width:100%;max-width:520px;margin:0 auto;height:auto;aspect-ratio:1.25;background:var(--card2);border-radius:14px;display:block}
+ol{margin:12px 0 4px;padding-left:22px;font-size:15px}
+ol li{margin:4px 0}
+.tip{font-size:14px;font-weight:700;color:var(--acc);margin:8px 0 0}
+.sets{display:grid;gap:8px;margin-top:12px}
+.set{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) 52px;gap:8px;align-items:center}
+.set .i{color:var(--mut);font-weight:800;text-align:center}
+.set label{position:relative;display:block}
+.set label span{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--mut);pointer-events:none}
+.set input{width:100%;height:48px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:0 40px 0 12px;font-size:18px;font-weight:700}
+.set input::placeholder{color:#55555f}
+.set .ok{height:48px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-size:22px;color:var(--mut)}
+.set.v .ok{background:var(--ok);border-color:var(--ok);color:#06210f}
+.hist{margin-top:12px;font-size:13px;color:var(--mut)}
+.hist div{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:6px 0}
+</style>
+
+<style>
+#timer{position:fixed;left:12px;right:12px;bottom:12px;z-index:9;max-width:736px;margin:0 auto;background:var(--acc);color:#fff;border-radius:18px;padding:12px 16px;display:none;align-items:center;gap:12px;box-shadow:0 10px 30px #0008}
+#timer.on{display:flex}
+#timer .big{font-size:30px;font-weight:900;font-variant-numeric:tabular-nums}
+#timer .l{flex:1;font-weight:700;font-size:14px;line-height:1.2}
+#timer button{border:0;background:#fff3;border-radius:12px;height:44px;padding:0 12px;font-weight:800}
+#timer.end{background:var(--ok);color:#06210f}
+</style>
+<div id="timer" role="status"><span class="big" id="tbig">3:00</span><span class="l" id="tl">Repos</span><button id="tplus">+30 s</button><button id="tstop">OK</button></div>
+
+<style>
+.w{background:var(--card);border-radius:20px;padding:16px;margin:12px 0}
+.w h3{margin:0 0 8px;font-size:18px}
+.wrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.wrow input{height:52px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:0 14px;font-size:20px;font-weight:800}
+.wrow button,.btn{height:52px;border:0;border-radius:12px;background:var(--acc);color:#fff;font-weight:800;padding:0 18px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.stats div{background:var(--card2);border-radius:14px;padding:10px}
+.stats b{display:block;font-size:24px;font-weight:900}
+.stats span{font-size:12px;color:var(--mut)}
+.bars{display:flex;align-items:flex-end;gap:4px;height:120px;margin-top:10px}
+.bars i{flex:1;background:var(--acc);border-radius:4px 4px 0 0;opacity:.85;min-height:4px}
+.wl div{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:8px 0;font-size:15px}
+.btn2{height:44px;border-radius:12px;border:2px solid var(--line);background:none;font-weight:700;padding:0 14px;color:var(--mut)}
+</style>
+<script>
+// Stick-figure exercise demo engine — works in browser and Node (node-canvas)
+(function (root) {
+  const D2R = Math.PI / 180;
+  const dir = (a) => [Math.sin(a * D2R), Math.cos(a * D2R)]; // 0 = up, 90 = forward (right), world y up
+
+  const SIDE = {
+    trunk: ["hip", "neck", 0.52], head: ["neck", "head", 0.15],
+    uarm: ["neck", "el", 0.29], farm: ["el", "wr", 0.27],
+    thigh: ["hip", "kn", 0.44], shin: ["kn", "an", 0.43], foot: ["an", "toe", 0.15],
+    uarm2: ["neck", "el2", 0.29], farm2: ["el2", "wr2", 0.27],
+    thigh2: ["hip", "kn2", 0.44], shin2: ["kn2", "an2", 0.43], foot2: ["an2", "toe2", 0.15],
+  };
+  const FRONT = {
+    trunk: ["hip", "neck", 0.52], head: ["neck", "head", 0.15],
+    shR: ["neck", "sR", 0.2], shL: ["neck", "sL", 0.2],
+    uarm: ["sR", "elR", 0.29], farm: ["elR", "wrR", 0.27],
+    uarmL: ["sL", "elL", 0.29], farmL: ["elL", "wrL", 0.27],
+    hpR: ["hip", "hR", 0.11], hpL: ["hip", "hL", 0.11],
+    thigh: ["hR", "knR", 0.44], shin: ["knR", "anR", 0.43], foot: ["anR", "toR", 0.1],
+    thighL: ["hL", "knL", 0.44], shinL: ["knL", "anL", 0.43], footL: ["anL", "toL", 0.1],
+  };
+  const BASE_SIDE = { trunk: 0, head: 0, uarm: 180, farm: 180, thigh: 180, shin: 180, foot: 90 };
+  const BASE_FRONT = { trunk: 0, head: 0, shR: 90, uarm: 172, farm: 176, hpR: 90, thigh: 178, shin: 180, foot: 100 };
+
+  function fullAngles(ex, a) {
+    const o = Object.assign({}, ex.view === "front" ? BASE_FRONT : BASE_SIDE, a);
+    if (ex.view === "front") {
+      for (const [r, l] of [["shR", "shL"], ["uarm", "uarmL"], ["farm", "farmL"], ["hpR", "hpL"], ["thigh", "thighL"], ["shin", "shinL"], ["foot", "footL"]])
+        if (a[l] === undefined) o[l] = -o[r];
+    } else {
+      if (o.head === undefined || a.head === undefined) o.head = o.trunk;
+      for (const s of ["uarm", "farm", "thigh", "shin", "foot"]) if (a[s + "2"] === undefined) o[s + "2"] = o[s];
+    }
+    return o;
+  }
+
+  function solve(ex, ang, lens, rootJ, rootP) {
+    const SEG = ex.view === "front" ? FRONT : SIDE;
+    const J = {}; J[rootJ] = rootP.slice();
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const k in SEG) {
+        const [a, b, L0] = SEG[k];
+        const L = (lens && lens[k] !== undefined ? lens[k] : 1) * L0;
+        const d = dir(ang[k] || 0);
+        if (J[a] && !J[b]) { J[b] = [J[a][0] + d[0] * L, J[a][1] + d[1] * L]; changed = true; }
+        else if (J[b] && !J[a]) { J[a] = [J[b][0] - d[0] * L, J[b][1] - d[1] * L]; changed = true; }
+      }
+    }
+    return J;
+  }
+
+  const ease = (p) => (1 - Math.cos(Math.PI * p)) / 2;
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function lerpAng(a, b, t) { return a + (b - a) * t; }
+
+  function poseAt(ex, t) {
+    // t in [0,1]: 0 = A, 1 = B
+    const A = fullAngles(ex, ex.A), B = fullAngles(ex, ex.B);
+    const ang = {};
+    for (const k in A) ang[k] = lerpAng(A[k], B[k] !== undefined ? B[k] : A[k], t);
+    const la = ex.lenA || {}, lb = ex.lenB || {};
+    const lens = {};
+    for (const k of new Set([...Object.keys(la), ...Object.keys(lb)])) lens[k] = lerp(la[k] ?? 1, lb[k] ?? 1, t);
+    if (ex.view === "front") for (const [r, l] of [["uarm", "uarmL"], ["farm", "farmL"]]) if (lens[r] !== undefined && lens[l] === undefined) lens[l] = lens[r];
+    const rA = ex.rootA || ex.root, rB = ex.rootB || ex.rootA || ex.root;
+    const rp = [lerp(rA[1][0], rB[1][0], t), lerp(rA[1][1], rB[1][1], t)];
+    return solve(ex, ang, lens, rA[0], rp);
+  }
+
+  // phase over time: A (hold) -> B (concentric) -> hold -> back to A (eccentric)
+  function phase(time, period) {
+    const u = (time % period) / period;
+    if (u < 0.12) return 0;
+    if (u < 0.45) return ease((u - 0.12) / 0.33);
+    if (u < 0.55) return 1;
+    return 1 - ease((u - 0.55) / 0.45);
+  }
+
+  function ptsOfEquip(ex, J) {
+    const pts = [];
+    for (const e of ex.eq || []) {
+      if (e.p) for (let i = 0; i < e.p.length; i += 2) pts.push([e.p[i], e.p[i + 1]]);
+      if (e.from) pts.push(e.from);
+      if (e.t === "plate" || e.t === "wheel") { const c = J[e.j]; const r = e.r || 0.22; if (c) { const o = e.off || [0, 0]; pts.push([c[0] + o[0] - r, c[1] + o[1] - r], [c[0] + o[0] + r, c[1] + o[1] + r]); } }
+      if (e.t === "bbFront") { pts.push([J.wrL[0] - 0.5, J.wrL[1]], [J.wrR[0] + 0.5, J.wrR[1]]); }
+    }
+    return pts;
+  }
+
+  function bounds(ex) {
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (let i = 0; i <= 10; i++) {
+      const J = poseAt(ex, i / 10);
+      const pts = Object.values(J).concat(ptsOfEquip(ex, J));
+      for (const [x, y] of pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    }
+    y0 = Math.min(y0, 0); // floor
+    return [x0 - 0.18, y0, x1 + 0.18, y1 + 0.12];
+  }
+
+  const COL = { body: "#ECECF1", far: "#6A6A76", eq: "#3B3B47", eqLine: "#9C9CAA", cable: "#8C8C9B", floor: "#33333D", bench: "#26262F", benchLine: "#4C4C58" };
+
+  function shade(hex, k) {
+    const n = parseInt(hex.slice(1), 16);
+    const r = Math.round(((n >> 16) & 255) * k), g = Math.round(((n >> 8) & 255) * k), b = Math.round((n & 255) * k);
+    return `rgb(${r},${g},${b})`;
+  }
+
+  function draw(ctx, ex, time, box, opts = {}) {
+    // box: [x, y, w, h] in canvas px
+    const bb = ex._bb || (ex._bb = bounds(ex));
+    const [bx0, by0, bx1, by1] = bb;
+    const s = Math.min(box[2] / (bx1 - bx0), box[3] / (by1 - by0));
+    const cx = box[0] + box[2] / 2 - ((bx0 + bx1) / 2) * s;
+    const gy = box[1] + box[3] / 2 + ((by0 + by1) / 2) * s;
+    const P = (p) => [cx + p[0] * s, gy - p[1] * s];
+    const t = phase(time, ex.period || 2.6);
+    const J = poseAt(ex, t);
+    const hlc = opts.hl || "#FF5A1F";
+    const SEG = ex.view === "front" ? FRONT : SIDE;
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+
+    // floor
+    if (!ex.noFloor) {
+      ctx.strokeStyle = COL.floor; ctx.lineWidth = Math.max(2, s * 0.02);
+      ctx.beginPath(); const a = P([bx0, 0]), b = P([bx1, 0]); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    }
+
+    const line = (p, q, w, c) => { const a = P(p), b = P(q); ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); };
+    const poly = (pts, fill, stroke) => { ctx.beginPath(); pts.forEach((p, i) => { const q = P(p); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); }); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = Math.max(1.5, s * 0.012); ctx.stroke(); } };
+    const circle = (c, r, fill, stroke, lw) => { const q = P(c); ctx.beginPath(); ctx.arc(q[0], q[1], r * s, 0, Math.PI * 2); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || Math.max(1.5, s * 0.014); ctx.stroke(); } };
+
+    const eqs = ex.eq || [];
+    const drawEq = (layer) => {
+      for (const e of eqs) {
+        if ((e.layer || "back") !== layer) continue;
+        if (e.t === "rect") poly([[e.p[0], e.p[1]], [e.p[2], e.p[1]], [e.p[2], e.p[3]], [e.p[0], e.p[3]]], COL.bench, COL.benchLine);
+        else if (e.t === "poly") { const pts = []; for (let i = 0; i < e.p.length; i += 2) pts.push([e.p[i], e.p[i + 1]]); poly(pts, COL.bench, COL.benchLine); }
+        else if (e.t === "line") line([e.p[0], e.p[1]], [e.p[2], e.p[3]], s * (e.w || 0.035), e.c || COL.benchLine);
+        else if (e.t === "cable") {
+          const w = J[e.j]; const o = e.joff || [0, 0]; const end = [w[0] + o[0], w[1] + o[1]];
+          line(e.from, end, Math.max(1.5, s * 0.012), COL.cable);
+          circle(e.from, 0.05, COL.eq, COL.eqLine);
+          if (e.handle) line([end[0] - 0.08, end[1]], [end[0] + 0.08, end[1]], s * 0.03, COL.eqLine);
+        } else if (e.t === "plate") {
+          const c = J[e.j]; const o = e.off || [0, 0]; const cc = [c[0] + o[0], c[1] + o[1]]; const r = e.r || 0.22;
+          if (e.hang) line(J[e.hang], cc, Math.max(1.5, s * 0.01), COL.cable);
+          circle(cc, r, COL.eq, COL.eqLine); circle(cc, r * 0.22, "#15151B", COL.eqLine);
+        } else if (e.t === "db") {
+          const c = J[e.j]; circle(c, e.r || 0.075, COL.eq, COL.eqLine);
+        } else if (e.t === "dbFront") {
+          for (const k of e.js || ["wrR", "wrL"]) { const c = J[k]; line([c[0], c[1] - 0.09], [c[0], c[1] + 0.09], s * 0.07, COL.eqLine); }
+        } else if (e.t === "bbFront") {
+          const y = (J.wrL[1] + J.wrR[1]) / 2; const x0 = J.wrL[0] - 0.42, x1 = J.wrR[0] + 0.42;
+          line([x0, y], [x1, y], s * 0.025, COL.eqLine);
+          for (const x of [x0 + 0.05, x1 - 0.05]) line([x, y - 0.2], [x, y + 0.2], s * 0.07, COL.eq);
+        } else if (e.t === "wheel") {
+          const c = J[e.j]; circle(c, e.r || 0.1, COL.eq, COL.eqLine);
+        } else if (e.t === "padAt") {
+          const c = J[e.j]; const o = e.off || [0, 0]; circle([c[0] + o[0], c[1] + o[1]], e.r || 0.06, COL.bench, COL.benchLine);
+        } else if (e.t === "platform") {
+          const c = J[e.j]; const d = dir(e.ang); const L = e.len || 0.45; const o = e.off || [0, 0];
+          const m = [c[0] + o[0], c[1] + o[1]];
+          line([m[0] - d[0] * L / 2, m[1] - d[1] * L / 2], [m[0] + d[0] * L / 2, m[1] + d[1] * L / 2], s * 0.04, COL.benchLine);
+        } else if (e.t === "segPad") {
+          const [a, b] = SEG[e.seg]; const p = J[a], q = J[b]; const dx = q[0] - p[0], dy = q[1] - p[1]; const L = Math.hypot(dx, dy);
+          const nx = -dy / L * (e.off || 0.09), ny = dx / L * (e.off || 0.09);
+          const ext = e.ext || 0.05; const ux = dx / L * ext, uy = dy / L * ext;
+          line([p[0] + nx - ux, p[1] + ny - uy], [q[0] + nx + ux, q[1] + ny + uy], s * (e.w || 0.07), COL.benchLine);
+        }
+      }
+    };
+    drawEq("back");
+
+    const hl = new Set(ex.hl || []);
+    const seg = (k, far) => {
+      if (!SEG[k]) return;
+      const [a, b] = SEG[k]; if (!J[a] || !J[b]) return;
+      const base = k.replace(/2$/, "").replace(/L$/, "");
+      const isHl = hl.has(base) || hl.has(k);
+      const w = (base === "trunk" ? 0.12 : base === "head" ? 0 : 0.075) * s;
+      if (base === "head") return;
+      let c = far ? COL.far : COL.body;
+      if (isHl) c = far ? shade(hlc, 0.6) : hlc;
+      line(J[a], J[b], w, c);
+    };
+    if (ex.view === "front") {
+      ["thighL", "shinL", "footL", "thigh", "shin", "foot", "hpR", "hpL"].forEach((k) => seg(k, false));
+      seg("trunk"); seg("shR"); seg("shL");
+      ["uarmL", "farmL", "uarm", "farm"].forEach((k) => seg(k, false));
+      const h = J.neck, hh = J.head; circle([hh[0], hh[1] + 0.03], 0.1, COL.body);
+    } else {
+      ["thigh2", "shin2", "foot2", "uarm2", "farm2"].forEach((k) => seg(k, true));
+      drawEq("mid");
+      ["thigh", "shin", "foot"].forEach((k) => seg(k, false));
+      seg("trunk", false);
+      const hh = J.head; circle(hh, 0.1, hl.has("head") ? hlc : COL.body);
+      ["uarm", "farm"].forEach((k) => seg(k, false));
+    }
+    for (const k of ex.hlJ || []) if (J[k]) circle(J[k], 0.075, hlc);
+    drawEq("front");
+    return J;
+  }
+
+  const api = { draw, poseAt, phase, bounds };
+  if (typeof module !== "undefined") module.exports = api; else root.DemoEngine = api;
+})(this);
+
+</script>
+<script>
+(function (root) {
+  const MUSCLE = {
+    "ÉPAULES": "#FF8A3D", "DOS": "#3D8BFF", "BICEPS": "#B26BFF", "TRICEPS": "#E05CFF", "BRAS": "#C468FF",
+    "JAMBES": "#2ECC71", "ISCHIOS": "#2ECC71", "QUADRI": "#2ECC71", "MOLLETS": "#20B2AA", "ABDOS": "#FFD23F",
+    "TRAPÈZES": "#4FC3F7", "PECS": "#FF5C7A",
+  };
+  const STAND = ["an", [0, 0.08]];
+
+  const EX = {
+    // ---------------- LUNDI ----------------
+    militaire: {
+      name: "Développé militaire barre", muscle: "ÉPAULES", view: "side", root: STAND, period: 2.8,
+      A: { uarm: 150, farm: 8 }, B: { uarm: 4, farm: 2 },
+      eq: [{ t: "plate", j: "wr", layer: "front" }], hlJ: ["neck"],
+      cues: ["Barre sur le haut de la poitrine, coudes un peu devant", "Fessiers et abdos serrés, tu cambres pas", "Pousse droit au-dessus de la tête, la tête passe sous la barre"],
+    },
+    incline: {
+      name: "Développé couché incliné", muscle: "PECS", view: "side", root: ["hip", [0.1, 0.52]], period: 2.8,
+      A: { trunk: -52, head: -52, thigh: 96, shin: 178, uarm: 165, farm: 4 }, B: { trunk: -52, head: -52, thigh: 96, shin: 178, uarm: 2, farm: 0 },
+      eq: [{ t: "rect", p: [-0.1, 0.36, 0.32, 0.45] }, { t: "line", p: [0.1, 0, 0.1, 0.36], w: 0.04 }, { t: "segPad", seg: "trunk", off: -0.1, ext: 0.12 }, { t: "plate", j: "wr", layer: "front" }],
+      hl: ["uarm"], hlJ: ["neck"],
+      cues: ["Banc à 30-45°, omoplates serrées, pieds bien au sol", "Descends contrôlé vers le haut des pecs", "Pousse droit vers le haut, les fesses restent sur le banc"],
+    },
+    rowingBarre: {
+      name: "Rowing barre", muscle: "DOS", view: "side", root: STAND, period: 2.6,
+      A: { shin: 202, thigh: 152, trunk: 74, uarm: 180, farm: 180 }, B: { shin: 202, thigh: 152, trunk: 74, uarm: 250, farm: 178 },
+      eq: [{ t: "plate", j: "wr", layer: "front" }], hl: ["trunk"],
+      cues: ["Dos bien plat, buste penché vers l'avant", "Tire la barre vers le nombril, coudes vers l'arrière", "Serre les omoplates en haut, redescends contrôlé"],
+    },
+    tractions: {
+      name: "Tractions lestées", muscle: "DOS", view: "side", root: ["wr", [0.05, 2.45]], period: 2.8, noFloor: true,
+      A: { uarm: 2, farm: 0, trunk: 0, thigh: 172, shin: 200 }, B: { uarm: 148, farm: 14, trunk: 8, thigh: 170, shin: 200 },
+      eq: [{ t: "line", p: [-0.45, 2.45, 0.55, 2.45], w: 0.035, c: "#9C9CAA" }, { t: "plate", j: "hip", off: [0.02, -0.42], r: 0.13, hang: "hip", layer: "back" }],
+      hl: ["trunk"],
+      cues: ["Mains un peu plus larges que les épaules", "Tire les coudes vers les hanches, menton au-dessus de la barre", "Descends bras tendus à chaque rep, pas de balancier"],
+    },
+    coucheSerre: {
+      name: "Développé couché serré", muscle: "TRICEPS", view: "side", root: ["hip", [0.15, 0.52]], period: 2.6,
+      A: { trunk: -90, head: -90, thigh: 96, shin: 178, uarm: 0, farm: 0 }, B: { trunk: -90, head: -90, thigh: 96, shin: 178, uarm: 150, farm: 6 },
+      eq: [{ t: "rect", p: [-0.62, 0.36, 0.3, 0.45] }, { t: "line", p: [-0.25, 0.0, -0.25, 0.36], w: 0.04 }, { t: "plate", j: "wr", layer: "front" }],
+      hl: ["uarm"],
+      cues: ["Mains largeur d'épaules, pas plus", "Coudes collés au corps en descendant", "Barre sur le bas des pecs, pousse fort avec les triceps"],
+    },
+    curlBarre: {
+      name: "Curl barre", muscle: "BICEPS", view: "side", root: STAND, period: 2.6,
+      A: { uarm: 182, farm: 182 }, B: { uarm: 176, farm: 28 },
+      eq: [{ t: "plate", j: "wr", r: 0.2, layer: "front" }], hl: ["uarm"],
+      cues: ["Coudes collés au corps, ils bougent pas", "Monte sans balancer le buste", "Descends lentement, bras presque tendus"],
+    },
+    lateral: {
+      name: "Élévations latérales", muscle: "ÉPAULES", view: "front", root: ["hip", [0, 0.95]], period: 2.6,
+      A: { uarm: 168, farm: 172 }, B: { uarm: 92, farm: 98 },
+      eq: [{ t: "dbFront", layer: "front" }], hlJ: ["sR", "sL"],
+      cues: ["Coudes très légèrement fléchis", "Monte sur les côtés jusqu'à hauteur d'épaules, pas plus", "Mène avec les coudes, redescends lentement"],
+    },
+    crunchPoulie: {
+      name: "Crunch à la poulie", muscle: "ABDOS", view: "side", root: ["kn", [0, 0.06]], period: 2.6,
+      A: { shin: 270, foot: 270, thigh: 180, trunk: 12, head: 20, uarm: 40, farm: 210 }, B: { shin: 270, foot: 270, thigh: 170, trunk: 104, head: 125, uarm: 140, farm: 305 },
+      eq: [{ t: "cable", from: [0.75, 2.0], j: "wr" }, { t: "line", p: [0.75, 0, 0.75, 2.05], w: 0.05 }], hl: ["trunk"],
+      cues: ["À genoux, corde tenue près de la tête", "Enroule le dos : ramène les côtes vers le bassin", "Les hanches bougent pas, c'est les abdos qui tirent"],
+    },
+    releveJambes: {
+      name: "Relevé de jambes suspendu", muscle: "ABDOS", view: "side", root: ["wr", [0, 2.45]], period: 2.8, noFloor: true,
+      A: { uarm: 0, farm: 0, trunk: 0, thigh: 182, shin: 182 }, B: { uarm: 0, farm: 0, trunk: -8, thigh: 92, shin: 96 },
+      eq: [{ t: "line", p: [-0.45, 2.45, 0.45, 2.45], w: 0.035, c: "#9C9CAA" }], hl: ["trunk"],
+      cues: ["Suspendu, épaules engagées, pas de balancier", "Monte les jambes jusqu'à l'horizontale", "Redescends lentement, sans élan"],
+    },
+
+    // ---------------- MARDI ----------------
+    squat: {
+      name: "Squat", muscle: "JAMBES", view: "side", root: STAND, period: 3,
+      A: { shin: 184, thigh: 178, trunk: 6, uarm: 235, farm: 15 }, B: { shin: 212, thigh: 96, trunk: 42, uarm: 225, farm: 40 },
+      eq: [{ t: "plate", j: "neck", off: [-0.06, 0.02], layer: "front" }], hl: ["thigh"],
+      cues: ["Barre sur le haut du dos, pieds largeur d'épaules", "Descends en poussant les fesses en arrière, cuisses au moins parallèles", "Genoux dans l'axe des pieds, dos droit, remonte en poussant dans le sol"],
+    },
+    sdt: {
+      name: "Soulevé de terre", muscle: "DOS", view: "side", root: STAND, period: 3.2,
+      A: { shin: 202, thigh: 118, trunk: 68, uarm: 180, farm: 180 }, B: { shin: 182, thigh: 180, trunk: 0, uarm: 180, farm: 180 },
+      eq: [{ t: "plate", j: "wr", layer: "front" }], hl: ["trunk"],
+      cues: ["Barre collée aux tibias, dos PLAT, jamais rond", "Pousse dans le sol avec les jambes, la barre frôle les jambes", "En haut, hanches tendues, tu te penches pas en arrière"],
+    },
+    presse: {
+      name: "Presse à cuisses", muscle: "JAMBES", view: "side", root: ["hip", [0, 0.5]], period: 3,
+      A: { trunk: -58, head: -40, thigh: 52, shin: 48, foot: -40, uarm: 160, farm: 100 }, B: { trunk: -58, head: -40, thigh: 4, shin: 112, foot: -40, uarm: 160, farm: 100 },
+      eq: [{ t: "poly", p: [-0.62, 0.28, 0.12, 0.28, 0.12, 0.42, -0.5, 0.95, -0.62, 0.9] }, { t: "platform", j: "an", ang: 135, len: 0.6, off: [0.04, -0.04] }],
+      hl: ["thigh"],
+      cues: ["Bas du dos collé au dossier, toujours", "Descends jusqu'à ce que les genoux arrivent vers la poitrine", "Pousse avec les talons, ne verrouille pas les genoux en haut"],
+    },
+    legCurl: {
+      name: "Leg curl allongé", muscle: "ISCHIOS", view: "side", root: ["hip", [0, 0.62]], period: 2.6,
+      A: { trunk: 92, head: 75, thigh: 268, shin: 270, foot: 0, uarm: 150, farm: 110 }, B: { trunk: 92, head: 75, thigh: 268, shin: 15, foot: 90, uarm: 150, farm: 110 },
+      eq: [{ t: "rect", p: [-0.55, 0.45, 0.65, 0.54] }, { t: "line", p: [0, 0, 0, 0.45], w: 0.04 }, { t: "padAt", j: "an", off: [0, 0.07], r: 0.07, layer: "front" }],
+      hl: ["thigh"],
+      cues: ["Hanches collées au banc pendant tout le mouvement", "Ramène les talons vers les fesses", "Redescends lentement, ne laisse pas tomber"],
+    },
+    mollets: {
+      name: "Mollets debout", muscle: "MOLLETS", view: "side", root: ["toe", [0.16, 0.12]], period: 2.2,
+      A: { foot: 108 }, B: { foot: 52 },
+      eq: [{ t: "rect", p: [-0.05, 0.0, 0.3, 0.1] }, { t: "db", j: "wr", layer: "front" }], hl: ["shin"],
+      cues: ["Avant du pied sur une marche, talons dans le vide", "Monte le plus haut possible, bloque 1 seconde", "Descends bien bas pour étirer le mollet"],
+    },
+
+    // ---------------- JEUDI ----------------
+    tirage: {
+      name: "Tirage vertical prise large", muscle: "DOS", view: "side", root: ["hip", [0, 0.58]], period: 2.6,
+      A: { trunk: -12, thigh: 90, shin: 180, uarm: 4, farm: 2 }, B: { trunk: -18, thigh: 90, shin: 180, uarm: 192, farm: 12 },
+      eq: [{ t: "rect", p: [-0.2, 0.48, 0.2, 0.56] }, { t: "line", p: [0, 0, 0, 0.48], w: 0.04 }, { t: "cable", from: [0.1, 2.35], j: "wr", handle: true }, { t: "padAt", j: "kn", off: [0, 0.12], r: 0.06 }],
+      hl: ["trunk"],
+      cues: ["Mains larges, buste légèrement penché en arrière", "Tire la barre vers le haut de la poitrine, coudes vers le bas", "Remonte bras tendus, sens l'étirement du dos"],
+    },
+    rowingPoulie: {
+      name: "Rowing poulie prise mid", muscle: "DOS", view: "side", root: ["hip", [0, 0.38]], period: 2.6,
+      A: { trunk: 14, thigh: 84, shin: 118, foot: 30, uarm: 92, farm: 90 }, B: { trunk: 0, thigh: 84, shin: 118, foot: 30, uarm: 205, farm: 88 },
+      eq: [{ t: "rect", p: [-0.3, 0.28, 0.25, 0.36] }, { t: "cable", from: [1.35, 0.55], j: "wr", handle: true }],
+      hl: ["trunk"],
+      cues: ["Dos droit, poitrine sortie", "Tire la poignée vers le ventre, coudes collés", "Serre les omoplates 1 seconde, puis tends les bras lentement"],
+    },
+    pullover: {
+      name: "Pullover à la poulie", muscle: "DOS", view: "side", root: STAND, period: 2.6,
+      A: { shin: 190, thigh: 172, trunk: 32, uarm: 32, farm: 34 }, B: { shin: 190, thigh: 172, trunk: 32, uarm: 162, farm: 166 },
+      eq: [{ t: "cable", from: [0.95, 2.25], j: "wr", handle: true }, { t: "line", p: [0.95, 0, 0.95, 2.3], w: 0.05 }], hl: ["trunk"],
+      cues: ["Bras presque tendus, buste un peu penché", "Ramène la barre jusqu'aux cuisses en arc de cercle", "Les bras plient pas : c'est le dos qui tire"],
+    },
+    devHalteres: {
+      name: "Développé épaules haltères", muscle: "ÉPAULES", view: "side", root: ["hip", [0, 0.55]], period: 2.6,
+      A: { trunk: -4, thigh: 90, shin: 180, uarm: 168, farm: 4 }, B: { trunk: -4, thigh: 90, shin: 180, uarm: 4, farm: 2 },
+      eq: [{ t: "rect", p: [-0.2, 0.45, 0.22, 0.53] }, { t: "line", p: [0, 0, 0, 0.45], w: 0.04 }, { t: "segPad", seg: "trunk", off: -0.1 }, { t: "db", j: "wr", layer: "front" }],
+      hlJ: ["neck"],
+      cues: ["Assis, dos collé au dossier", "Haltères à hauteur d'oreilles au départ", "Pousse vers le haut sans cogner les haltères"],
+    },
+    oiseauHalteres: {
+      name: "Oiseau haltères", muscle: "ÉPAULES", view: "side", root: STAND, period: 2.6,
+      A: { shin: 202, thigh: 152, trunk: 74, uarm: 180, farm: 180 }, B: { shin: 202, thigh: 152, trunk: 74, uarm: 180, farm: 180 },
+      lenB: { uarm: 0.2, farm: 0.15, uarm2: 0.2, farm2: 0.15 },
+      eq: [{ t: "db", j: "wr", layer: "front" }], hlJ: ["neck"],
+      cues: ["Buste penché, dos plat, haltères sous les épaules", "Ouvre les bras sur les côtés jusqu'à hauteur d'épaules", "Redescends lentement, sans élan"],
+    },
+    abdoMatrix: {
+      name: "Abdo Matrix", muscle: "ABDOS", view: "side", root: ["hip", [0, 0.55]], period: 2.6,
+      A: { trunk: -5, head: 0, thigh: 90, shin: 180, uarm: 60, farm: 330 }, B: { trunk: 50, head: 62, thigh: 90, shin: 180, uarm: 115, farm: 25 },
+      eq: [{ t: "rect", p: [-0.2, 0.45, 0.22, 0.53] }, { t: "line", p: [0, 0, 0, 0.45], w: 0.04 }], hl: ["trunk"],
+      cues: ["Bien calé, abdos serrés avant de partir", "Enroule le buste vers les cuisses, tire pas avec les bras", "Reviens lentement, garde la tension"],
+    },
+    facePull: {
+      name: "Oiseau / face pull", muscle: "ÉPAULES", view: "side", root: STAND, period: 2.6,
+      A: { trunk: -4, uarm: 84, farm: 86 }, B: { trunk: -4, uarm: 262, farm: 40 },
+      eq: [{ t: "cable", from: [1.25, 1.52], j: "wr", handle: true }, { t: "line", p: [1.25, 0, 1.25, 2.1], w: 0.05 }],
+      hlJ: ["neck"],
+      cues: ["Poulie à hauteur de visage, corde en main", "Tire vers ton visage, coudes hauts et écartés", "Serre l'arrière des épaules, reviens lentement"],
+    },
+    shrugs: {
+      name: "Shrugs haltères", muscle: "TRAPÈZES", view: "front", root: ["hip", [0, 0.95]], period: 2.2,
+      A: { shR: 96, uarm: 178, farm: 180 }, B: { shR: 64, uarm: 178, farm: 180 },
+      eq: [{ t: "dbFront", layer: "front" }], hl: ["shR", "shL"],
+      cues: ["Bras tendus, haltères le long du corps", "Monte les épaules vers les oreilles", "Bloque 1 seconde en haut, sans rouler les épaules"],
+    },
+    barreFront: {
+      name: "Barre au front", muscle: "TRICEPS", view: "side", root: ["hip", [0.15, 0.52]], period: 2.6,
+      A: { trunk: -90, head: -90, thigh: 96, shin: 178, uarm: -12, farm: -6 }, B: { trunk: -90, head: -90, thigh: 96, shin: 178, uarm: -14, farm: -122 },
+      eq: [{ t: "rect", p: [-0.62, 0.36, 0.3, 0.45] }, { t: "line", p: [-0.25, 0.0, -0.25, 0.36], w: 0.04 }, { t: "plate", j: "wr", r: 0.15, layer: "front" }],
+      hl: ["uarm"],
+      cues: ["Allongé, bras tendus au-dessus du visage", "Plie seulement les coudes : la barre descend vers le front", "Les coudes restent fixes et serrés, remonte en tendant"],
+    },
+    pushdown: {
+      name: "Extension poulie corde", muscle: "TRICEPS", view: "side", root: STAND, period: 2.4,
+      A: { trunk: 10, uarm: 184, farm: 42 }, B: { trunk: 10, uarm: 184, farm: 178 },
+      eq: [{ t: "cable", from: [0.5, 2.15], j: "wr" }, { t: "line", p: [0.5, 0, 0.5, 2.2], w: 0.05 }], hl: ["uarm"],
+      cues: ["Coudes collés au corps, ils bougent pas", "Pousse vers le bas jusqu'à bras tendus, écarte la corde en bas", "Remonte lentement jusqu'à hauteur de poitrine"],
+    },
+    roue: {
+      name: "Roue abdominale", muscle: "ABDOS", view: "side", root: ["kn", [0, 0.06]], period: 3.2,
+      A: { shin: 270, foot: 270, thigh: 168, trunk: 71, uarm: 180, farm: 180 }, B: { shin: 270, foot: 270, thigh: 240, trunk: 95, uarm: 100, farm: 100 },
+      eq: [{ t: "wheel", j: "wr", r: 0.1, layer: "front" }], hl: ["trunk"],
+      cues: ["À genoux, dos légèrement arrondi, abdos serrés", "Roule vers l'avant seulement tant que le dos se creuse pas", "Reviens en contractant les abdos, pas avec les bras"],
+    },
+    crunchDecline: {
+      name: "Crunch décliné lesté", muscle: "ABDOS", view: "side", root: ["hip", [0, 0.62]], period: 2.6,
+      A: { trunk: -112, head: -112, thigh: 52, shin: 145, uarm: -10, farm: 160 }, B: { trunk: -30, head: -20, thigh: 52, shin: 145, uarm: 75, farm: 240 },
+      eq: [{ t: "poly", p: [-0.72, 0.35, 0.15, 0.6, 0.2, 0.52, -0.7, 0.27] }, { t: "line", p: [-0.1, 0, -0.1, 0.45], w: 0.04 }, { t: "padAt", j: "an", off: [0.05, -0.07], r: 0.06 }, { t: "plate", j: "wr", r: 0.12, layer: "front" }],
+      hl: ["trunk"],
+      cues: ["Pieds bloqués, disque contre la poitrine", "Enroule le haut du dos, pas besoin de monter jusqu'en haut", "Redescends lentement, garde la tension"],
+    },
+
+    // ---------------- VENDREDI ----------------
+    hack: {
+      name: "Hack squat", muscle: "QUADRI", view: "side", root: ["an", [0.32, 0.16]], period: 3,
+      A: { shin: 166, thigh: 168, trunk: -22, uarm: 182, farm: 140 }, B: { shin: 198, thigh: 96, trunk: -22, uarm: 182, farm: 140 },
+      eq: [{ t: "segPad", seg: "trunk", off: -0.1, ext: 0.1 }, { t: "line", p: [0.12, 0.08, 0.6, 0.18], w: 0.05 }],
+      hl: ["thigh"],
+      cues: ["Dos collé au dossier, pieds au milieu de la plateforme", "Descends profond, cuisses au moins parallèles", "Pousse dans les talons, genoux dans l'axe"],
+    },
+    rdl: {
+      name: "Soulevé de terre roumain", muscle: "ISCHIOS", view: "side", root: STAND, period: 3,
+      A: { shin: 184, thigh: 180, trunk: 0, uarm: 180, farm: 180 }, B: { shin: 192, thigh: 154, trunk: 80, uarm: 180, farm: 180 },
+      eq: [{ t: "plate", j: "wr", layer: "front" }], hl: ["thigh"],
+      cues: ["Genoux à peine fléchis, ils bougent quasi pas", "Pousse les fesses loin en arrière, barre collée aux cuisses", "Descends jusqu'à mi-tibias en gardant le dos plat"],
+    },
+    bulgare: {
+      name: "Fentes bulgares", muscle: "JAMBES", view: "side", root: ["an", [0.30, 0.08]], period: 3,
+      A: { thigh: 156, shin: 193, trunk: 6, thigh2: 208, shin2: 271, foot2: 270, uarm: 180, farm: 180 },
+      B: { thigh: 90, shin: 191, trunk: 16, thigh2: 209, shin2: 340, foot2: 270, uarm: 180, farm: 180 },
+      eq: [{ t: "rect", p: [-0.8, 0.37, -0.3, 0.45] }, { t: "line", p: [-0.55, 0, -0.55, 0.37], w: 0.04 }, { t: "db", j: "wr", layer: "front" }],
+      hl: ["thigh"],
+      cues: ["Pied arrière posé sur le banc", "Descends droit, le genou arrière vers le sol", "Pousse dans le talon avant pour remonter"],
+    },
+    legExt: {
+      name: "Leg extension", muscle: "QUADRI", view: "side", root: ["hip", [0, 0.6]], period: 2.4,
+      A: { trunk: -8, thigh: 90, shin: 182, foot: 100, uarm: 170, farm: 120 }, B: { trunk: -8, thigh: 90, shin: 92, foot: 10, uarm: 170, farm: 120 },
+      eq: [{ t: "rect", p: [-0.15, 0.5, 0.42, 0.58] }, { t: "line", p: [0.1, 0, 0.1, 0.5], w: 0.04 }, { t: "segPad", seg: "trunk", off: -0.1 }, { t: "padAt", j: "an", off: [0.06, 0], r: 0.065, layer: "front" }],
+      hl: ["thigh"],
+      cues: ["Dos collé au dossier, mains sur les poignées", "Tends les jambes complètement, bloque 1 seconde", "Redescends lentement"],
+    },
+    mollAssis: {
+      name: "Mollets assis", muscle: "MOLLETS", view: "side", root: ["toe", [0.4, 0.14]], period: 2.2,
+      A: { foot: 112, shin: 180, thigh: 90, trunk: 0, uarm: 170, farm: 110 }, B: { foot: 56, shin: 180, thigh: 90, trunk: 0, uarm: 170, farm: 110 },
+      eq: [{ t: "rect", p: [0.25, 0.0, 0.55, 0.12] }, { t: "padAt", j: "kn", off: [0.0, 0.08], r: 0.06, layer: "front" }, { t: "rect", p: [-0.35, 0.47, 0.1, 0.54] }],
+      hl: ["shin"],
+      cues: ["Genoux sous les coussins, avant du pied sur la marche", "Monte les talons au max, bloque en haut", "Descends bas pour bien étirer"],
+    },
+
+    // ---------------- SAMEDI ----------------
+    lateralPoulie: {
+      name: "Élévations latérales poulie", muscle: "ÉPAULES", view: "front", root: ["hip", [0, 0.95]], period: 2.6,
+      A: { uarm: 196, farm: 194, uarmL: 186, farmL: 184 }, B: { uarm: 94, farm: 98, uarmL: 186, farmL: 184 },
+      eq: [{ t: "cable", from: [-0.55, 0.12], j: "wrR" }, { t: "line", p: [-0.6, 0, -0.6, 1.2], w: 0.05 }], hlJ: ["sR"],
+      cues: ["Poulie en bas, tu tires avec le bras opposé", "Monte sur le côté jusqu'à hauteur d'épaule", "Redescends lentement, la tension reste tout le temps"],
+    },
+    arnold: {
+      name: "Développé Arnold", muscle: "ÉPAULES", view: "side", root: ["hip", [0, 0.55]], period: 3,
+      A: { trunk: -4, thigh: 90, shin: 180, uarm: 140, farm: 12 }, B: { trunk: -4, thigh: 90, shin: 180, uarm: 4, farm: 2 },
+      eq: [{ t: "rect", p: [-0.2, 0.45, 0.22, 0.53] }, { t: "line", p: [0, 0, 0, 0.45], w: 0.04 }, { t: "segPad", seg: "trunk", off: -0.1 }, { t: "db", j: "wr", layer: "front" }],
+      hlJ: ["neck"],
+      cues: ["Départ : haltères devant le visage, paumes vers toi", "En montant, tourne les poignets : paumes vers l'avant en haut", "Fais l'inverse en redescendant"],
+    },
+    oiseauMachine: {
+      name: "Oiseau machine", muscle: "ÉPAULES", view: "front", root: ["hip", [0, 0.95]], period: 2.6,
+      A: { uarm: 92, farm: 92 }, lenA: { uarm: 0.18, farm: 0.15 }, B: { uarm: 92, farm: 92 }, lenB: { uarm: 1, farm: 1 },
+      eq: [{ t: "rect", p: [-0.25, 0.47, 0.25, 0.55] }], hlJ: ["sR", "sL"],
+      cues: ["Face à la machine, poitrine contre le coussin", "Ouvre les bras vers l'arrière, bras presque tendus", "Serre l'arrière des épaules, pas les trapèzes"],
+    },
+    curlIncline: {
+      name: "Curl incliné haltères", muscle: "BICEPS", view: "side", root: ["hip", [0, 0.55]], period: 2.6,
+      A: { trunk: -32, head: -15, thigh: 92, shin: 180, uarm: 190, farm: 190 }, B: { trunk: -32, head: -15, thigh: 92, shin: 180, uarm: 190, farm: 40 },
+      eq: [{ t: "rect", p: [-0.2, 0.45, 0.25, 0.53] }, { t: "line", p: [0, 0, 0, 0.45], w: 0.04 }, { t: "segPad", seg: "trunk", off: -0.1, ext: 0.12 }, { t: "db", j: "wr", layer: "front" }],
+      hl: ["uarm"],
+      cues: ["Banc incliné, bras qui pendent derrière le corps", "Monte sans avancer les coudes", "Descends jusqu'à bras tendus : gros étirement du biceps"],
+    },
+    marteau: {
+      name: "Curl marteau", muscle: "BICEPS", view: "side", root: STAND, period: 2.6,
+      A: { uarm: 182, farm: 182 }, B: { uarm: 176, farm: 30 },
+      eq: [{ t: "line", p: [0, 0, 0, 0], w: 0.001 }, { t: "db", j: "wr", r: 0.06, layer: "front" }], hl: ["uarm"],
+      cues: ["Pouces vers le haut, comme si tu tenais un marteau", "Coudes collés au corps", "Monte et descends contrôlé, sans balancer"],
+    },
+    extNuque: {
+      name: "Extension triceps poulie haute barre", muscle: "TRICEPS", view: "side", root: STAND, period: 2.6,
+      A: { trunk: 32, shin: 186, thigh: 176, thigh2: 200, shin2: 205, uarm: 14, farm: 205 }, B: { trunk: 32, shin: 186, thigh: 176, thigh2: 200, shin2: 205, uarm: 14, farm: 24 },
+      eq: [{ t: "cable", from: [-0.75, 1.85], j: "wr" }, { t: "line", p: [-0.8, 0, -0.8, 2.0], w: 0.05 }], hl: ["uarm"],
+      cues: ["Dos à la poulie, barre derrière la tête, un pied devant", "Coudes fixes près de la tête", "Tends les bras vers l'avant : gros étirement en revenant"],
+    },
+    dips: {
+      name: "Dips lestés", muscle: "TRICEPS", view: "side", root: ["wr", [0, 1.18]], period: 2.8,
+      A: { uarm: 182, farm: 180, trunk: 8, thigh: 186, shin: 230 }, B: { uarm: 268, farm: 170, trunk: 22, thigh: 190, shin: 232 },
+      eq: [{ t: "line", p: [-0.4, 1.15, 0.45, 1.15], w: 0.035, c: "#9C9CAA" }, { t: "line", p: [-0.35, 0, -0.35, 1.15], w: 0.035 }, { t: "line", p: [0.4, 0, 0.4, 1.15], w: 0.035 }, { t: "plate", j: "hip", off: [0.02, -0.36], r: 0.12, hang: "hip", layer: "back" }],
+      hl: ["uarm"],
+      cues: ["Bras tendus en haut, buste un peu penché", "Descends jusqu'à ce que les bras fassent 90°", "Pousse fort pour remonter, sans balancer les jambes"],
+    },
+    curlPoulie: {
+      name: "Curl poulie", muscle: "BICEPS", view: "side", root: STAND, period: 2.2,
+      A: { uarm: 182, farm: 182 }, B: { uarm: 176, farm: 28 },
+      eq: [{ t: "cable", from: [0.55, 0.12], j: "wr", handle: true }, { t: "line", p: [0.6, 0, 0.6, 1.2], w: 0.05 }], hl: ["uarm"],
+      cues: ["Superset : 15-20 curls puis direct les extensions corde", "Coudes collés, monte jusqu'en haut", "Zéro pause entre les deux exos"],
+    },
+  };
+
+  const DAYS = [
+    { id: "lun", label: "Lundi", title: "Haut LOURD", sub: "Objectif : la force", rest: "3 min sur les 4 premiers exos",
+      list: [["incline", 4, "4-6"], ["rowingBarre", 4, "4-6"], ["tractions", 4, "4-6"], ["coucheSerre", 3, "5-8"], ["curlBarre", 3, "6-8"], ["lateral", 3, "12-15"], ["crunchPoulie", 3, "10-12"], ["releveJambes", 3, "max"]] },
+    { id: "mar", label: "Mardi", title: "Bas LOURD", sub: "Objectif : la force", rest: "3 min sur squat et soulevé de terre",
+      list: [["squat", 4, "4-6"], ["sdt", 3, "3-5"], ["presse", 3, "8-10"], ["legCurl", 3, "8-10"], ["mollets", 4, "8-10"]] },
+    { id: "jeu", label: "Jeudi", title: "Haut VOLUME", sub: "Dos + épaules + triceps", rest: "1-2 min · triceps et abdos en superset",
+      list: [["tirage", 4, "8-12"], ["rowingPoulie", 3, "10-12"], ["pullover", 3, "12-15"], ["devHalteres", 3, "8-12"], ["lateral", 4, "15-20"], ["oiseauHalteres", 3, "15-20"], ["shrugs", 3, "10-12"], ["barreFront", 3, "8-12"], ["pushdown", 3, "12-15"], ["abdoMatrix", 3, "15-20"], ["crunchDecline", 3, "10-12"]] },
+    { id: "ven", label: "Vendredi", title: "Bas VOLUME", sub: "Objectif : le muscle", rest: "1-2 min",
+      list: [["hack", 3, "8-12"], ["rdl", 3, "8-12"], ["bulgare", 3, "10 / jambe"], ["legExt", 3, "12-15"], ["mollAssis", 4, "12-15"]] },
+    { id: "sam", label: "Samedi", title: "Épaules + Bras", sub: "Le jour pump", rest: "1-2 min",
+      list: [["lateralPoulie", 4, "12-15"], ["arnold", 3, "8-12"], ["oiseauMachine", 3, "15-20"], ["curlIncline", 3, "8-12"], ["marteau", 3, "10-12"], ["extNuque", 3, "10-12"], ["dips", 3, "6-10"], ["curlPoulie", 2, "15-20"], ["pushdown", 2, "15-20"]] },
+  ];
+
+  const api = { EX, DAYS, MUSCLE };
+  if (typeof module !== "undefined") module.exports = api; else root.ProgramData = api;
+})(this);
+
+</script>
+<script>
+{
+const { EX, DAYS, MUSCLE } = window.ProgramData;
+const E = window.DemoEngine;
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const fmtDate = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" }); };
+const HEAVY = { lun: 4, mar: 2 }; // first N exercises of these days rest 3 min
+
+// ---------- storage ----------
+const KEY = "pm_log_v1";
+let store = { v: 1, log: {}, weights: {} };
+try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && s.log) store = s; } catch (e) {}
+const saveLocal = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
+
+const pushSession = () => {}, pushWeight = () => {}; // tout reste sur le téléphone
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+
+// ---------- helpers ----------
+const sessionsFor = (exId, day) => Object.values(store.log).filter((s) => s.day === day && s.ex && s.ex[exId] && s.ex[exId].some((x) => x && x.done)).sort((a, b) => (a.date < b.date ? 1 : -1));
+// ---------- progression ----------
+const TYPE = { incline: "barre", rowingBarre: "barre", coucheSerre: "barre", curlBarre: "barre", squat: "barre", sdt: "gros", rdl: "barre", barreFront: "barre", presse: "gros", hack: "gros", mollAssis: "barre", crunchDecline: "barre", tractions: "pdc", dips: "pdc", releveJambes: "pdc", abdoMatrix: "pdc", tirage: "pile", rowingPoulie: "pile", legCurl: "pile", legExt: "pile", oiseauMachine: "barre", crunchPoulie: "poulie", pullover: "poulie", pushdown: "poulie", lateralPoulie: "poulie", extNuque: "poulie", curlPoulie: "poulie" };
+const SEED = {
+  lun: { incline: [[6, 50]], rowingBarre: [[6, 45]], tractions: [[6, 0]], coucheSerre: [[8, 45]], curlBarre: [[8, 30]], lateral: [[15, 12]], crunchPoulie: [[12, 22.5]], releveJambes: [[null, 0]] },
+  mar: { squat: [[6, 60]], sdt: [[5, 70]], presse: [[10, 80]], legCurl: [[10, 32]], mollets: [[10, 20]] },
+  jeu: { tirage: [[12, 52], [8, 59], [8, 59], [12, 52]], rowingPoulie: [[12, 45]], pullover: [[15, 20.3]], devHalteres: [[10, 22]], lateral: [[15, 12], [15, 12], [20, 10], [20, 10]], oiseauHalteres: [[15, 5]], shrugs: [[12, 24]], barreFront: [[10, 30]], pushdown: [[15, 22.5]], abdoMatrix: [[15, 0]], crunchDecline: [[12, 5]] },
+  ven: { hack: [[12, 40], [10, 45], [10, 45]], rdl: [[10, 50]], bulgare: [[10, 10]], legExt: [[15, 45]], mollAssis: [[15, 30]] },
+  sam: { lateralPoulie: [[15, 4.5]], arnold: [[10, 16]], oiseauMachine: [[20, 20]], curlIncline: [[10, 14]], marteau: [[10, 18]], extNuque: [[12, 27]], dips: [[10, 0]], curlPoulie: [[20, 13.5]], pushdown: [[20, 15.8]] },
+};
+const r1 = (n) => Math.round(n * 10 + 1e-6) / 10;
+const kgTxt = (n) => String(r1(n)).replace(".", ",");
+function moveKg(id, kg, dirn) { // dirn 1 = palier au-dessus, -1 = environ -10 %
+  const t = TYPE[id] || "haltere";
+  const goal = dirn > 0 ? kg : kg * 0.9;
+  const grid = t === "poulie" ? 2.25 : t === "pile" ? 6.804 : 0;
+  if (grid) { const o = t === "pile" ? 4.536 : 0; const k = Math.round((kg - o) / grid); const n = dirn > 0 ? k + 1 : Math.max(1, Math.min(k - 1, Math.round((goal - o) / grid))); return t === "pile" ? Math.round(o + n * grid) : r1(n * grid); }
+  const step = t === "gros" ? 5 : t === "haltere" ? (kg < 8 ? 1 : 2) : 2.5;
+  if (dirn > 0) return r1(kg + step);
+  return r1(Math.max(0, Math.min(kg - step, Math.round(goal / step) * step)));
+}
+function range(reps) { const m = String(reps).match(/\d+/g); if (!m) return null; return [Number(m[0]), Number(m[1] || m[0])]; }
+// past : séances précédentes de cet exo CE jour-là, la plus récente d'abord ; chaque séance = [{kg,reps}]
+function nextPlan(id, day, sets, reps, past) {
+  const fill = (f) => Array.from({ length: sets }, (_, k) => f(k));
+  if (!past.length) { const s = (SEED[day] || {})[id]; return { sets: fill((k) => { const x = s ? s[Math.min(k, s.length - 1)] : [null, null]; return { reps: x[0], kg: x[1] }; }), kind: "start", why: "Première séance : on teste ces charges." }; }
+  const L = past[0].map((x) => ({ kg: Number(x.kg) || 0, reps: Number(x.reps) || 0 }));
+  const rg = range(reps);
+  const top = Math.max(...L.map((x) => x.kg));
+  if (!rg) return { sets: fill((k) => ({ kg: top, reps: (L[Math.min(k, L.length - 1)].reps || 0) + 1 })), kind: "reps", why: "+1 rep par série." };
+  const [lo, hi] = rg;
+  const label = (n) => (n ? kgTxt(n) + " kg" : "poids du corps");
+  const at = L.filter((x) => x.kg === top);
+  if (at.length < L.length) { // charges mélangées : on uniformise
+    if (at.every((x) => x.reps >= lo)) return { sets: fill(() => ({ kg: top, reps: lo })), kind: "up", why: `${label(top)} passe : cette fois, toutes tes séries à ${label(top)}.` };
+    const low = Math.max(...L.filter((x) => x.kg < top).map((x) => x.kg));
+    return { sets: fill(() => ({ kg: low, reps: hi })), kind: "same", why: `${label(top)}, c'est encore trop lourd : fais toutes tes séries à ${label(low)}.` };
+  }
+  if (L.length >= sets && L.every((x) => x.reps >= hi)) { const n = moveKg(id, top, 1); return { sets: fill(() => ({ kg: n, reps: lo })), kind: "up", why: `Tout réussi à ${hi} reps : tu montes à ${label(n)}.` }; }
+  const bad = (S) => S.filter((x) => (Number(x.reps) || 0) < lo).length > S.length / 2;
+  if (bad(L)) {
+    const p = past[1];
+    if (top > 0 && p && Math.max(...p.map((x) => Number(x.kg) || 0)) === top && bad(p)) { const n = moveKg(id, top, -1); return { sets: fill(() => ({ kg: n, reps: hi })), kind: "down", why: `Bloqué 2 fois de suite : tu redescends à ${label(n)} pour repartir propre.` }; }
+    return { sets: fill(() => ({ kg: top, reps: lo })), kind: "same", why: `Même charge : vise au moins ${lo} reps partout.` };
+  }
+  return { sets: fill((k) => ({ kg: top, reps: L[k] ? Math.min(hi, Math.max(lo, L[k].reps + 1)) : lo })), kind: "reps", why: `Même charge, +1 rep par série. À ${hi} partout, tu montes.` };
+}
+// ---------- fin progression ----------
+const okSets = (a) => (a || []).filter((x) => x && x.done);
+const planFor = (day, id, sets, reps, excludeId) => nextPlan(id, day, sets, reps, sessionsFor(id, day).filter((s) => s.id !== excludeId).map((s) => okSets(s.ex[id])));
+const setKg = (x) => (x.kg ? kgTxt(x.kg) : x.kg === 0 || x.kg === "" ? "pdc" : "");
+function goalTxt(p) {
+  const kgs = [...new Set(p.sets.map(setKg))], rs = [...new Set(p.sets.map((x) => (x.reps == null ? "max" : x.reps)))];
+  if (kgs.length > 1) return p.sets.map((x) => x.reps + "x" + setKg(x)).join(" · ");
+  return (kgs[0] === "pdc" ? "poids du corps" : kgs[0] + " kg") + " × " + rs.join("/");
+}
+function dayText(day) {
+  const ses = curSession(day.id);
+  return day.list.map(([id, sets, reps]) => { const p = planFor(day.id, id, sets, reps, ses.id); const cur = ses.ex[id] || [];
+    return EX[id].name + " :\n" + p.sets.map((t, k) => { const x = cur[k] && cur[k].done ? cur[k] : t; return (x.reps == null ? "max" : x.reps) + "x" + setKg(x); }).join("\n"); }).join("\n\n");
+}
+const fillHoles = (a) => { for (let j = 0; j < a.length; j++) if (!a[j]) a[j] = { kg: "", reps: "", done: false }; };
+let pushT = 0;
+addEventListener("online", () => Object.values(store.log).forEach((s) => { if (s.ts) pushSession(s); }));
+function curSession(day) {
+  const id = today() + "_" + day;
+  if (!store.log[id]) store.log[id] = { id, day, date: today(), ts: 0, ex: {} };
+  return store.log[id];
+}
+
+// ---------- tabs ----------
+let tab = (() => { const g = new Date().getDay(); return { 1: "lun", 2: "mar", 4: "jeu", 5: "ven", 6: "sam" }[g] || "lun"; })();
+try { const h = location.hash.slice(1); if (h === "poids" || DAYS.some((d) => d.id === h)) tab = h; } catch (e) {}
+const open = new Set();
+function drawTabs() {
+  const s = today();
+  $("#tabs").innerHTML = DAYS.map((d) => `<button data-t="${d.id}" aria-current="${tab === d.id}">${d.label}${store.log[s + "_" + d.id] && store.log[s + "_" + d.id].ts ? '<span class="t"></span>' : ""}</button>`).join("") + `<button data-t="poids" aria-current="${tab === "poids"}">Poids</button>`;
+}
+$("#tabs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; tab = b.dataset.t; try { history.replaceState(null, "", "#" + tab); } catch (er) {} open.clear(); render(); scrollTo(0, 0); });
+
+// ---------- day view ----------
+function renderDay(day) {
+  const ses = curSession(day.id);
+  const g = new Date().getDay();
+  const restDay = g === 0 || g === 3;
+  let h = `<div class="dayhead"><div class="k">${esc(day.label.toUpperCase())}</div><h2>${esc(day.title)}</h2><p>${esc(day.sub)} · repos ${esc(day.rest)}</p></div>`;
+  if (restDay) h += `<p class="note"><b>Aujourd'hui c'est repos.</b> Tu peux quand même regarder les démos.</p>`;
+  h += day.list.map(([id, sets, reps], i) => {
+    const ex = EX[id]; const key = i + ":" + id; const c = MUSCLE[ex.muscle];
+    const cur = (ses.ex[id] || []);
+    const done = okSets(cur).length >= sets;
+    const plan = planFor(day.id, id, sets, reps, ses.id);
+    const next = done ? planFor(day.id, id, sets, reps, null) : null;
+    const lastTxt = next ? `Prochaine fois : <b>${esc(goalTxt(next))}</b>` : `Objectif : <b>${esc(goalTxt(plan))}</b>${plan.kind === "up" ? " ↑" : plan.kind === "down" ? " ↓" : ""}`;
+    const tip = next ? "Prochaine séance. " + next.why : plan.why;
+    const rows = Array.from({ length: sets }, (_, k) => {
+      const v = cur[k] || {};
+      const pkg = setKg(plan.sets[k]);
+      const prp = plan.sets[k].reps;
+      return `<div class="set${v.done ? " v" : ""}" data-k="${k}"><span class="i">${k + 1}</span>
+        <label><input id="kg-${day.id}-${i}-${k}" inputmode="decimal" placeholder="${esc(pkg || "kg")}" value="${esc(v.kg ?? "")}" data-f="kg" aria-label="Série ${k + 1} kilos"><span>kg</span></label>
+        <label><input id="rp-${day.id}-${i}-${k}" inputmode="numeric" placeholder="${esc(prp || reps.replace(" / jambe", ""))}" value="${esc(v.reps ?? "")}" data-f="reps" aria-label="Série ${k + 1} répétitions"><span>reps</span></label>
+        <button class="ok" aria-label="Valider la série ${k + 1}">✓</button></div>`;
+    }).join("");
+    const hist = sessionsFor(id, day.id).filter((s) => s.id !== ses.id).slice(0, 4).map((s) => { const L = okSets(s.ex[id]); return `<div><span>${esc(fmtDate(s.date))}</span><span>${esc(L.map((x) => (x.kg ? x.kg + "×" : "") + x.reps).join("  "))}</span></div>`; }).join("");
+    return `<section class="ex${open.has(key) ? " open" : ""}${done ? " done" : ""}" style="--c:${c}" data-key="${esc(key)}" data-id="${id}" data-i="${i}" data-sets="${sets}">
+      <button class="exh" aria-expanded="${open.has(key)}"><span class="n">${esc(ex.name)}</span><span class="pill">${esc(ex.muscle)}</span><span class="s"><b>${sets} × ${esc(reps)}</b> · ${lastTxt}</span></button>
+      <div class="exb"><canvas width="640" height="512" aria-label="Démo animée : ${esc(ex.name)}"></canvas>
+      <ol>${ex.cues.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>${tip ? `<p class="tip">${esc(tip)}</p>` : ""}
+      <div class="sets">${rows}</div>${hist ? `<div class="hist">${hist}</div>` : ""}</div></section>`;
+  }).join("");
+  h += `<p class="note">Tu as fait pile l'objectif ? Appuie juste sur ✓. Sinon, tape tes vrais chiffres puis ✓. Les charges de la prochaine séance se calculent toutes seules.</p><button class="btn" id="copyday" style="width:100%">Copier la séance pour Notes</button>`;
+  $("#view").innerHTML = h;
+}
+
+// ---------- weight view ----------
+function renderWeight() {
+  const ent = Object.entries(store.weights).sort((a, b) => (a[0] < b[0] ? 1 : -1));
+  const avg = (from, to) => { const xs = ent.filter(([d]) => d > from && d <= to).map(([, k]) => k); return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null; };
+  const dOff = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  const a1 = avg(dOff(7), dOff(0)), a2 = avg(dOff(14), dOff(7));
+  const diff = a1 != null && a2 != null ? a1 - a2 : null;
+  let advice = "Pèse-toi 3 matins par semaine, à jeun. Vise +0,25 à 0,5 kg par semaine.";
+  if (diff != null) {
+    if (diff < 0.1) advice = "Ton poids bouge pas : rajoute 200 kcal par jour (un verre de lait entier + une tranche de pain).";
+    else if (diff > 0.6) advice = "Tu prends trop vite, c'est du gras : enlève 150 kcal par jour.";
+    else advice = "Parfait, tu es dans la bonne vitesse. Continue comme ça.";
+  }
+  const last14 = ent.slice(0, 14).reverse();
+  const mn = Math.min(...last14.map((x) => x[1])), mx = Math.max(...last14.map((x) => x[1]));
+  const bars = last14.map(([d, k]) => `<i title="${esc(fmtDate(d))} : ${k} kg" style="height:${mx > mn ? 15 + ((k - mn) / (mx - mn)) * 85 : 60}%"></i>`).join("");
+  $("#view").innerHTML = `<div class="dayhead"><div class="k">SUIVI</div><h2>Ton poids</h2><p>Objectif : +0,25 à 0,5 kg par semaine</p></div>
+  <div class="w"><h3>Pesée du jour</h3><form class="wrow" id="wf"><input id="wkg" inputmode="decimal" placeholder="ex. 65,4" value="${esc(store.weights[today()] ?? "")}" aria-label="Poids en kilos"><button>Enregistrer</button></form>
+  <div class="stats"><div><b>${a1 != null ? a1.toFixed(1) : "–"}</b><span>moyenne 7 jours (kg)</span></div><div><b>${diff != null ? (diff > 0 ? "+" : "") + diff.toFixed(2) : "–"}</b><span>vs semaine d'avant</span></div><div><b>${ent.length}</b><span>pesées</span></div></div>
+  <p class="tip">${esc(advice)}</p>${last14.length > 1 ? `<div class="bars">${bars}</div>` : ""}</div>
+  <div class="w wl"><h3>Historique</h3>${ent.slice(0, 30).map(([d, k]) => `<div><span>${esc(fmtDate(d))}</span><span><b>${k}</b> kg <button class="btn2" data-del="${d}" aria-label="Supprimer">✕</button></span></div>`).join("") || '<p class="note">Aucune pesée pour l\'instant.</p>'}</div>
+  <div class="w"><h3>Sauvegarde</h3><p class="note">Copie toutes tes données (séances + poids) pour les garder ailleurs, dans Notes par exemple.</p><button class="btn" id="copy">Copier mes données</button> <button class="btn2" id="paste">Restaurer</button></div>`;
+}
+
+// ---------- render + animation ----------
+let raf = 0;
+function render() {
+  drawTabs();
+  const day = DAYS.find((d) => d.id === tab);
+  if (day) renderDay(day); else renderWeight();
+  cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+}
+const t0 = performance.now();
+function loop(now) {
+  const t = (now - t0) / 1000;
+  document.querySelectorAll(".ex.open canvas").forEach((cv) => {
+    const ex = EX[cv.closest(".ex").dataset.id]; const ctx = cv.getContext("2d");
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    E.draw(ctx, ex, t, [24, 24, cv.width - 48, cv.height - 48], { hl: MUSCLE[ex.muscle] });
+  });
+  if (document.querySelector(".ex.open")) raf = requestAnimationFrame(loop);
+}
+
+// ---------- events ----------
+$("#view").addEventListener("click", (e) => {
+  const hdr = e.target.closest(".exh");
+  if (hdr) { const sec = hdr.closest(".ex"); const k = sec.dataset.key; if (open.has(k)) open.delete(k); else open.add(k); sec.classList.toggle("open"); hdr.setAttribute("aria-expanded", open.has(k)); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); return; }
+  const ok = e.target.closest(".set .ok");
+  if (ok) {
+    const row = ok.closest(".set"), sec = ok.closest(".ex"); const id = sec.dataset.id, k = Number(row.dataset.k), i = Number(sec.dataset.i);
+    const ses = curSession(tab); const arr = ses.ex[id] || (ses.ex[id] = []);
+    const kgIn = row.querySelector('[data-f="kg"]'), rpIn = row.querySelector('[data-f="reps"]');
+    const kg = (kgIn.value || kgIn.placeholder).replace(",", "."), reps = (rpIn.value || rpIn.placeholder);
+    const cur = arr[k] || {};
+    if (cur.done) { arr[k] = { kg: cur.kg, reps: cur.reps, done: false }; }
+    else {
+      const nk = parseFloat(kg); const nr = parseInt(reps);
+      if (isNaN(nr)) { rpIn.focus(); return; }
+      arr[k] = { kg: isNaN(nk) ? "" : nk, reps: isNaN(nr) ? "" : nr, done: true };
+      kgIn.value = arr[k].kg; rpIn.value = arr[k].reps;
+      const heavy = (HEAVY[tab] || 0) > i; startTimer(heavy ? 180 : 90, EX[id].name);
+    }
+    fillHoles(arr); ses.ts = Date.now(); saveLocal(); pushSession(ses);
+    row.classList.toggle("v", !!arr[k].done);
+    const full = okSets(arr).length >= Number(sec.dataset.sets);
+    if (full !== sec.classList.contains("done")) render(); else drawTabs();
+    return;
+  }
+  if (e.target.id === "copyday") { navigator.clipboard?.writeText(dayText(DAYS.find((d) => d.id === tab))).then(() => { e.target.textContent = "Copié ✓"; }, () => { e.target.textContent = "Copie impossible ici"; }); return; }
+  if (e.target.id === "paste") { const t = prompt("Colle ta sauvegarde ici"); if (!t) return; try { const o = JSON.parse(t); if (!o.log || !o.weights) throw 0; if (confirm("Remplacer les données de ce téléphone par cette sauvegarde ?")) { store = o; saveLocal(); render(); } } catch (er) { alert("Sauvegarde illisible"); } return; }
+  if (e.target.id === "copy") { const txt = JSON.stringify(store); navigator.clipboard?.writeText(txt).then(() => { e.target.textContent = "Copié ✓"; }, () => { e.target.textContent = "Copie impossible ici"; }); return; }
+  const del = e.target.closest("[data-del]");
+  if (del) { const d = del.dataset.del; delete store.weights[d]; saveLocal(); pushWeight(d); render(); }
+});
+$("#view").addEventListener("input", (e) => {
+  const inp = e.target; if (!inp.dataset.f) return;
+  const row = inp.closest(".set"), sec = inp.closest(".ex"); const id = sec.dataset.id, k = Number(row.dataset.k);
+  const ses = curSession(tab); const arr = ses.ex[id] || (ses.ex[id] = []);
+  const cur = arr[k] || { kg: "", reps: "", done: false };
+  cur[inp.dataset.f] = inp.dataset.f === "kg" ? inp.value.replace(",", ".") : inp.value; arr[k] = cur; fillHoles(arr);
+  if (cur.done) { ses.ts = Date.now(); clearTimeout(pushT); pushT = setTimeout(() => pushSession(ses), 1200); }
+  saveLocal();
+});
+$("#view").addEventListener("submit", (e) => {
+  if (e.target.id !== "wf") return; e.preventDefault();
+  const v = parseFloat($("#wkg").value.replace(",", ".")); if (isNaN(v) || v < 30 || v > 200) return;
+  store.weights[today()] = v; saveLocal(); pushWeight(today()); render();
+});
+
+// ---------- rest timer ----------
+let tEnd = 0, tInt = 0;
+const tim = $("#timer");
+function startTimer(sec, name) {
+  tEnd = Date.now() + sec * 1000; tim.classList.add("on"); tim.classList.remove("end"); $("#tl").textContent = "Repos · " + name;
+  clearInterval(tInt); tick(); tInt = setInterval(tick, 250);
+}
+function tick() {
+  const r = Math.max(0, Math.round((tEnd - Date.now()) / 1000));
+  $("#tbig").textContent = Math.floor(r / 60) + ":" + String(r % 60).padStart(2, "0");
+  if (r === 0) { tim.classList.add("end"); $("#tl").textContent = "C'est reparti : série suivante"; clearInterval(tInt); }
+}
+$("#tplus").addEventListener("click", () => { tEnd += 30000; if (tim.classList.contains("end")) { tim.classList.remove("end"); clearInterval(tInt); tInt = setInterval(tick, 250); } tick(); });
+$("#tstop").addEventListener("click", () => { tim.classList.remove("on"); clearInterval(tInt); });
+
+addEventListener("hashchange", () => { const h = location.hash.slice(1); if (h && h !== tab && (h === "poids" || DAYS.some((d) => d.id === h))) { tab = h; open.clear(); render(); } });
+render();
+let seen = today();
+document.addEventListener("visibilitychange", () => { if (!document.hidden && today() !== seen) { seen = today(); render(); } });
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+
+</script>
+</body>
+</html>
